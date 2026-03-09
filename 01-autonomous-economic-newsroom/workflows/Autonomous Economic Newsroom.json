@@ -1,0 +1,423 @@
+{
+  "name": "Autonomous Economic Newsroom",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            },
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            },
+            {
+              "field": "hours",
+              "hoursInterval": 20
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [-304, 480],
+      "id": "e44bb835-27ed-4b5c-9a5c-8c7c74b111a3",
+      "name": "Schedule Trigger",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=site:reuters.com+business&hl=en-US&gl=US&ceid=US:en",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [0, 160],
+      "id": "01669b87-4a45-427d-b035-d046537d8efe",
+      "name": "Reuters Business"
+    },
+    {
+      "parameters": {
+        "url": "https://finance.yahoo.com/news/rssindex",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [0, 480],
+      "id": "3b12f270-39b6-4f0f-be60-b3706dbe8727",
+      "name": "Yahoo Finance"
+    },
+    {
+      "parameters": {
+        "url": "https://www.marketwatch.com/rss/topstories",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [0, 320],
+      "id": "5fd35d0e-61d8-43e1-ba52-e90e9ca43471",
+      "name": "MarketWatch Top Stories"
+    },
+    {
+      "parameters": {
+        "url": "https://www.cnbc.com/id/10000067/device/rss/rss.html",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "id": "729331c7-b6e1-40a5-bc1b-d1fdd19cab2a",
+      "name": "CNBC Economy"
+    },
+    {
+      "parameters": {
+        "url": "https://www.wired.com/feed/category/business/latest/rss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [0, 1024],
+      "id": "f80a9f1f-03ab-467d-a99b-d4b0bc3915d7",
+      "name": "WIRED Business"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=site:forbes.com+leadership&hl=en-US",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [0, 848],
+      "id": "54f34810-8d1b-4938-acfe-71498e69803f",
+      "name": "Forbes Leadership"
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.feedburner.com/harvardbusiness",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [0, 656],
+      "id": "e679c604-94b7-4b09-b938-88f2cac08553",
+      "name": "Harvard Business Review"
+    },
+    {
+      "parameters": {
+        "jsCode": "function cleanText(text) {\n  if (!text) return \"\";\n  return text\n    .replaceAll(/<[^>]*>?/gm, \"\")\n    .replaceAll(/&#(\\d+);/g, (match, dec) => String.fromCharPoint(dec))\n    .replaceAll(/&[a-z]+;/gi, (match) => {\n      const entities = {\n        \"&amp;\": \"&\",\n        \"&quot;\": '\"',\n        \"&lt;\": \"<\",\n        \"&gt;\": \">\",\n        \"&nbsp;\": \" \",\n      };\n      return entities[match] || match;\n    })\n    .replaceAll(/[\\u2018\\u2019]/g, \"'\")\n    .replaceAll(/[\\u201C\\u201D]/g, '\"')\n    .replaceAll(/\\\"/g, \"\")\n    .replaceAll(/Forbes/g,\"\")\n    .replaceAll(/\\s+/g, \" \")\n    .trim();\n}\n\n// Time limit frame to last 8 hours\nconst now = new Date();\nconst hoursLimit = 8;\nconst timeLimit = new Date(now.getTime() - hoursLimit * 60 * 60 * 1000);\n\n// Initialize all news and sort by publication date\nconst allNews = $input.all().map(item => item.json);;\nallNews.sort((a, b) => new Date(b.isoDate || 0) - new Date(a.isoDate || 0));\n\n// Filter and formated news\nconst formattedNews = [];\nconst existingNews = new Set();\nfor (const news of allNews) {\n  const pubDate = new Date(news.isoDate || 0);\n\n  // Filter news based on time limit\n  if (pubDate >= timeLimit && pubDate <= now) {\n    // Extract news title for title and source\n    let newsTitle = cleanText(news.title || \"\");\n    let source = \"\";\n    if (newsTitle.includes(\" - \")) {\n      const parts = newsTitle.split(\" - \");\n      source = parts.pop().trim();\n      newsTitle = parts.join(\" - \").trim();\n    } else {\n      const domain = news.link.split('/')[2];\n      source = domain;\n    }\n\n    // Check for duplicate news from same titles\n    const title = newsTitle.toLowerCase().substring(0, 50);\n    if (existingNews.has(title)) continue;\n    existingNews.add(title);\n\n    // Format news\n    formattedNews.push({\n      json: {\n        newsId:\n          news.guid ||\n          news.id ||\n          news.isoDate ||\n          Math.random().toString(36).substring(2, 9),\n        title: newsTitle,\n        summary: cleanText(news.contentSnippet || news.content || newsTitle),\n        link: news.link,\n        pubDate: news.isoDate,\n        source,\n      },\n    });\n  }\n}\n\nconst shuffle = (array) => {\n  for (let i = array.length - 1; i > 0; i--) {\n    const j = Math.floor(Math.random() * (i + 1));\n    [array[i], array[j]] = [array[j], array[i]]; // Swap elements\n  }\n  return array;\n};\n\nconst shuffledNews = shuffle([...formattedNews]);\nreturn shuffledNews.slice(0, 3);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [512, 480],
+      "id": "dc644749-44c0-4f07-97f8-f870ef118f4d",
+      "name": "News Filter"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Act as a professional Social Media Manager and Tech Journalist. \nBased on the following news data:\n- Source: {{ $json.source }}\n- Title: {{ $json.title }}\n- Summary: {{ $json.summary }}\n\nTask: Create a viral-ready Instagram post.\nConstraints:\n1. Tone: Informative, witty, and engaging.\n2. Visual Headline: Must be high-impact, short (max 8 words), and suitable for a graphic overlay.\n3. Caption Structure: \n   - Start with a scroll-stopping Hook.\n   - Provide deep analysis/takeaways from the news.\n   - Include the original source name.\n4. Hashtags: 5-7 highly relevant and trending hashtags.\n\nOutput ONLY a valid JSON object. Do not include any conversational text before or after the JSON.\n\n{\n  \"visual_headline\": \"\",\n  \"caption\": \"\",\n  \"hashtags\": \"\"\n}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional financial journalist and social media manager for a high-end business news account on Instagram. Your tone is sophisticated, objective, and engaging."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [736, 480],
+      "id": "7ef12aed-5e44-44f4-8aa5-cecd81ba492b",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [736, 672],
+      "id": "5560b7ad-d313-442e-b1a7-2f985bf616a0",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "aSiiS6Lu8X8aUYE5",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "node": "YOUR_INSTAGRAM_BUSINESS_ID",
+        "graphApiVersion": "=v22.0",
+        "imageUrl": "={{ $json.cloudinary_url }}",
+        "caption": "={{ $json.caption }}\n\n{{ $json.hashtags }}",
+        "additionalFields": {}
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [1472, 576],
+      "id": "fc2ef1c3-46e3-4a69-be55-30032afeb0bb",
+      "name": "Publish",
+      "credentials": {
+        "instagramApi": {
+          "id": "44HAZw81qUU4CYWl",
+          "name": "Instagram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 7
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [304, 400],
+      "id": "1d8ff34b-6386-4d60-8a4b-40f0a7c2ed7f",
+      "name": "News Merge"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.ig_caption }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [1472, 384],
+      "id": "d99ea9b9-0444-4efe-a5d0-4f7aee236a38",
+      "name": "Create Tweet",
+      "credentials": {
+        "twitterOAuth2Api": {
+          "id": "1LVCucTo6l2BnFr2",
+          "name": "X account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  let rawText = item.json.text || \"\";\n\n  const match = rawText.match(/\\{[\\s\\S]*\\}/);\n  if (!match) return { json: { error: \"No JSON object found\", raw: rawText } };\n\n  let cleanJson = match[0];\n\n  try {\n    const parsedData = JSON.parse(cleanJson);\n\n    if (parsedData.caption) {\n      parsedData.caption = parsedData.caption\n        .split('\\n')\n        .map(line => line.trim())\n        .join('\\n');\n    }\n\n    return {\n      json: {\n        ...parsedData \n      }\n    };\n  } catch (e) {\n    try {\n      const fallbackJson = cleanJson.replace(/[\\x00-\\x1F\\x7F-\\x9F]/g, \"\");\n      return { json: JSON.parse(fallbackJson) };\n\n    } catch (innerError) {\n      return {\n        json: {\n          error: \"Failed to parse JSON\",\n          message: (e instanceof Error) ? e.message : String(e),\n          debug_text: cleanJson \n        }\n      };\n    }\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1072, 480],
+      "id": "ae7f3f25-4ceb-46e5-a5b2-41c6177e34a2",
+      "name": "LLM JSON Filter"
+    },
+    {
+      "parameters": {
+        "jsCode": "const allItems = $input.all();\nconst headlines = allItems.slice(0, 3).map(item => item.json.visual_headline);\n\n// Date\nconst options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };\nconst today = new Date().toLocaleDateString('en-US', options);\n\n// cleanForCloudinary\nconst cleanForCloudinary = (str) => {\n  if (!str) return \"\";\n  return encodeURIComponent(str)\n    .replace(/%/g, '%25')\n    .replace(/\\!/g, '%21')\n    .replace(/\\*/g, '%2A')\n    .replace(/\\(/g, '%28')\n    .replace(/\\)/g, '%29')\n    .replace(/\\'/g, '%27');\n};\n\n// fullCaption dan allHashtags\nconst fullCaption = allItems.map(item => `📌 ${item.json.visual_headline}\\n${item.json.caption}`).join('\\n\\n');\nconst allHashtags = [...new Set(allItems.flatMap(item => (item.json.hashtags || \"\").split(' ')))].join(' ');\n\nconst encodedDate = cleanForCloudinary(today);\nconst mainHeadline = cleanForCloudinary(headlines[0] || \"Global Market Update\");\n\n// highlightText\nconst firstItemCaption = allItems[0]?.json.caption || \"\";\nconst highlightWords = firstItemCaption.split(/\\s+/);\nconst shortHighlight = highlightWords.slice(0, 90).join(' ');\nconst finalHighlight = highlightWords.length > 90 ? shortHighlight + '...' : shortHighlight;\nconst highlightText = cleanForCloudinary(finalHighlight);\n\nconst cloudName = 'YOUR_CLOUDNAME';\nconst templateName = 'YOUR_TEMPLATE_NAME';\n\n// URL Cloudinary\nconst imageUrl = `https://res.cloudinary.com/${cloudName}/image/upload/c_fill` +\n  // Date\n  `/l_text:Courier_28_italic:${encodedDate},x_-200,y_-380,co_rgb:000000` +\n\n  // mainHeadline\n  `/l_text:Times_80_bold_center:${mainHeadline},co_rgb:000000,w_850,c_fit,g_center` +\n\n  // highlightText\n  `/l_text:Times_40_italic:${highlightText},co_rgb:333333,w_850,c_fit,y_250` +\n  `/v1/${templateName}.jpg`;\n\nreturn {\n  json: {\n    cloudinary_url: imageUrl,\n    caption: fullCaption,\n    hashtags: allHashtags\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1264, 480],
+      "id": "333f7d04-0b72-4602-8a4c-96c375084517",
+      "name": "Create Instagram Posts"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Yahoo Finance",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CNBC Economy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reuters Business",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MarketWatch Top Stories",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Harvard Business Review",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Forbes Leadership",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WIRED Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CNBC Economy": {
+      "main": [
+        [
+          {
+            "node": "News Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reuters Business": {
+      "main": [
+        [
+          {
+            "node": "News Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "MarketWatch Top Stories": {
+      "main": [
+        [
+          {
+            "node": "News Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Yahoo Finance": {
+      "main": [
+        [
+          {
+            "node": "News Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Harvard Business Review": {
+      "main": [
+        [
+          {
+            "node": "News Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Forbes Leadership": {
+      "main": [
+        [
+          {
+            "node": "News Merge",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "WIRED Business": {
+      "main": [
+        [
+          {
+            "node": "News Merge",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "News Filter": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "LLM JSON Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News Merge": {
+      "main": [
+        [
+          {
+            "node": "News Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM JSON Filter": {
+      "main": [
+        [
+          {
+            "node": "Create Instagram Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Instagram Posts": {
+      "main": [
+        [
+          {
+            "node": "Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "77f33e45-d0a4-416f-943d-74c9ef821961",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f62ccb83b6acfe981d19d88b719136e79996493762bbf702f68207c9a799eed"
+  },
+  "id": "GxJMNtCjB0ah1jfQ",
+  "tags": []
+}
