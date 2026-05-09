@@ -8,12 +8,24 @@ A collection of professional-grade automation workflows designed to bridge the g
 
 An end-to-end pipeline that transforms raw technology news into visually engaging Instagram posts without human intervention.
 
-### 🛠 Tech Stack
+### Workflow Description
 
-- **Orchestration:** n8n (Self-hosted via Docker on VPS)
 - **AI Engine:** Groq API (Llama 3 / Mixtral) for intelligent summarization
 - **Image Generation:** Cloudinary API for dynamic newspaper-style layouts
 - **Social Distribution:** Instagram Graph API and x account
 - **Logic & Processing:** JavaScript (Node.js)
+
+---
+
+## 2️⃣ Booking Intake & Notification Automation
+
+A workflow that automates the process of booking and notifying customers via email and phone.
+
+### Workflow Description
+
+- **AI Engine:** Groq API (Llama 3 / Mixtral) for intelligent summarization
+- **Real-Time Notification:** Slack and email notifications
+- **Logic & Processing:** JavaScript (Node.js)
+- **Data Processing:** Google Sheets
 
 ---

@@ -1,0 +1,1309 @@
+{
+  "name": "Booking Intake & Notification Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "sender": "valentinovbill0@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -144
+      ],
+      "id": "0a847ead-78d9-4f0e-a729-10704033e1e7",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oKgKiEExjQleHCex",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Status }}",
+                    "rightValue": "=New",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "769d8423-f975-45ad-8a3d-24f298adcc98"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "09c4b363-f8af-465c-8f48-f003c403d670",
+                    "leftValue": "={{ $json.Status }}",
+                    "rightValue": "Modified",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Modified"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0c512eab-b9c2-4943-a848-77e13b9fbbba",
+                    "leftValue": "={{ $json.Status }}",
+                    "rightValue": "Cancelled",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancelled"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        -64
+      ],
+      "id": "a50e0ffd-8b12-4808-89c6-04863ef0bb3a",
+      "name": "Switch",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "chatId": "8476627447",
+        "text": "=*{{ $('Switch').item.json.Status }} Booking*\n*Property:* {{ $('Switch').item.json.Property }}\n*Guest:* {{ $('Switch').item.json['Guest Name'] }} ({{ $('Switch').item.json['Adults / Children'] }}) \n*Dates:* {{ $('Switch').item.json['Check-in'] }} - {{ $('Switch').item.json['Check-out'] }} ({{ $('Switch').item.json.Nights }} nights) \n*Source:* {{ $('Switch').item.json.Source }}\n*Total:* {{ $('Switch').item.json['Total Amount'] }} \n*Notes:* {{ $('Switch').item.json.Notes }}\n*AI Summary:* {{ $('Parse AI Content').item.json.summary }}\n*Catagories:* {{ $('Parse AI Content').item.json.categories }}\n*Action Items:* {{ $('Parse AI Content').item.json.action_items }}\n*Urgency:* {{ $('Parse AI Content').item.json.urgency }}\nLast Updated: {{ $('Switch').item.json['Last Updated'] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        -352
+      ],
+      "id": "0216fc08-0b6a-41b2-ad4b-6c21125e37ca",
+      "name": "Send a text message",
+      "webhookId": "a5e49662-3bab-45e9-9a4b-1524b8421dc0",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#test",
+          "mode": "name"
+        },
+        "text": "=*{{ $('Switch').item.json.Status }} Booking*\n*Property:* {{ $('Switch').item.json.Property }}\n*Guest:* {{ $('Switch').item.json['Guest Name'] }} ({{ $('Switch').item.json['Adults / Children'] }}) \n*Dates:* {{ $('Switch').item.json['Check-in'] }} - {{ $('Switch').item.json['Check-out'] }} ({{ $('Switch').item.json.Nights }} nights) \n*Source:* {{ $('Switch').item.json.Source }}\n*Total:* {{ $('Switch').item.json['Total Amount'] }} \n*Notes:* {{ $('Switch').item.json.Notes }}\n*AI Summary:* {{ $('Parse AI Content').item.json.summary }}\n*Catagories:* {{ $('Parse AI Content').item.json.categories }}\n*Action Items:* {{ $('Parse AI Content').item.json.action_items }}\n*Urgency:* {{ $('Parse AI Content').item.json.urgency }}\nLast Updated: {{ $('Switch').item.json['Last Updated'] }}\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1152,
+        -448
+      ],
+      "id": "a446a775-0b65-437f-9d26-1ee2f6b0897d",
+      "name": "Send a message",
+      "webhookId": "ff72e126-bd8d-46ec-9ade-36f085a0b947",
+      "credentials": {
+        "slackApi": {
+          "id": "R2Lr6pivIYiapoUR",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY",
+          "mode": "list",
+          "cachedResultName": "Booking Intake & Notification Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Booking ID",
+              "lookupValue": "={{ $json[\"Booking ID\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        160
+      ],
+      "id": "17b3c3d3-1a70-4c5a-986b-c46c1c82c3e7",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zKnXq533Twj9hP7N",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -160
+      ],
+      "id": "170ecf4a-d5a1-405d-a273-444f0b743d15",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "WlNnB0mAPxaelZrP",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const body = $input.item.json.text || \"\";\nconst subject = $input.item.json.subject || \"\";\n\n// Helper function untuk ekstraksi Regex\nconst extract = (regex, group = 1) => {\n  const match = body.match(regex);\n  return match ? match[group].trim() : \"\";\n};\n\n// 1. Deteksi Status dari Subject\nlet status = 'Cancelled';\nif (subject.toUpperCase().includes('CONFIRMED')) status = 'New';\nelse if (subject.toUpperCase().includes('MODIFIED')) status = 'Modified';\n\n// 2. Ekstraksi Data Utama\nconst bookingId = extract(/Booking Number:\\s*([^\\n\\r]*)/);\nconst property = subject.match(/\\[(.*?)\\]/)?.[1];\nconst checkIn = extract(/Check-in:\\s*([^\\s(]*)/);\nconst checkOut = extract(/Check-out:\\s*([^\\s(]*)/);\nconst parseDate = (dateStr) => {\n  return new Date(dateStr);\n};\n\nconst dateIn = parseDate(checkIn);\nconst dateOut = parseDate(checkOut);\n\n// 3. Hitung selisih hari\nlet nightsCount = 0;\nif (!isNaN(dateIn) && !isNaN(dateOut)) {\n  const diffTime = Math.abs(dateOut - dateIn);\n  nightsCount = Math.ceil(diffTime / (1000 * 60 * 60 * 24));\n} else {\n  nightsCount = extract(/Nights:\\s*(\\d+)/) || \"0\";\n}\n\nconst totalAmount = extract(/Total Price:\\s*([^\\n\\r]*)/);\nconst source = extract(/Source:\\s*(.*?)(?=\\s*Total|$)/);\n\n// 3. Ekstraksi Data Tamu\nconst guestName = extract(/Name:\\s*([^(]*)/);\nconst email = extract(/Name:.*?\\((.*?)\\)/);\nconst phone = extract(/Phone:\\s*([^\\s(]*)/);\nconst adultsChildren = extract(/(\\d+\\s*Adults.*?\\d+\\s*Children|\\d+\\s*Adults)/i, 0);\n\n// 4. Hitung Komisi (Contoh: 15% jika dari Airbnb)\n// Commission calculation based on booking source\nlet otaCommission = \"Rp0\";\nif (source.toLowerCase().includes('airbnb')) {\n  const priceNum = parseInt(totalAmount.replace(/[^\\d]/g, '')) || 0;\n  const commCalculation = priceNum * 0.15;\n  otaCommission = `Rp${commCalculation.toLocaleString('id-ID')}`;\n}\n\n// 5. Ekstraksi Notes (Ambil semua setelah label NOTES:)\nconst notes = body.split(/NOTES:/i)[1]?.trim() || \"\";\nconst modification = body.split(/MODIFICATION:/i)[1]?.trim() || \"\";\nconst cancellationReason = body.split(/CANCELLATION REASON:/i)[1]?.trim() || \"\";\n\n\n// 6. Return Object untuk Google Sheets\nreturn {\n  \"Booking ID\": bookingId,\n  \"Status\": status,\n  \"Property\": property,\n  \"Check-in\": checkIn,\n  \"Check-out\": checkOut,\n  \"Nights\": nightsCount,\n  \"Guest Name\": guestName,\n  \"Email\": email,\n  \"Phone\": phone,\n  \"Adults / Children\": adultsChildren,\n  \"Source\": source,\n  \"Total Amount\": totalAmount,\n  \"OTA Commission\": otaCommission,\n  \"Notes\": notes,\n  \"Modification\": modification,\n  \"Cancellation Reason\": cancellationReason,\n  \"AI Category\": \"\",\n  \"Last Updated\": new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' })\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -48
+      ],
+      "id": "2f3dcb08-f63c-47ec-b4ec-2e7e465064b5",
+      "name": "Parse Email Content"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  let rawText = item.json.text || \"\";\n\n  const match = rawText.match(/\\{[\\s\\S]*\\}/);\n  if (!match) return { json: { error: \"No JSON object found\", raw: rawText } };\n\n  let cleanJson = match[0];\n\n  try {\n    const parsedData = JSON.parse(cleanJson);\n\n    if (parsedData.caption) {\n      parsedData.caption = parsedData.caption\n        .split('\\n')\n        .map(line => line.trim())\n        .join('\\n');\n    }\n\n    return {\n      json: {\n        ...parsedData \n      }\n    };\n  } catch (e) {\n    try {\n      const fallbackJson = cleanJson.replace(/[\\x00-\\x1F\\x7F-\\x9F]/g, \"\");\n      return { json: JSON.parse(fallbackJson) };\n\n    } catch (innerError) {\n      return {\n        json: {\n          error: \"Failed to parse JSON\",\n          message: (e instanceof Error) ? e.message : String(e),\n          debug_text: cleanJson \n        }\n      };\n    }\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        -256
+      ],
+      "id": "327d113c-6342-4f3c-86f9-e3f711fb181b",
+      "name": "Parse AI Content"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "=1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "=gid=0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Booking ID": "={{ $json[\"Booking ID\"] }}",
+            "Status": "={{ $json.Status }}",
+            "Check-in": "={{ $json[\"Check-in\"] }}",
+            "Check-out": "={{ $json[\"Check-out\"] }}",
+            "Nights": "={{ $json.Nights }}",
+            "Last Updated": "={{ $json[\"Last Updated\"] }}",
+            "Guest Counts": "={{ $json[\"Adults / Children\"] }}",
+            "Property": "={{ $json.Property }}"
+          },
+          "matchingColumns": [
+            "Booking ID"
+          ],
+          "schema": [
+            {
+              "id": "Booking ID",
+              "displayName": "Booking ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property",
+              "displayName": "Property",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Check-in",
+              "displayName": "Check-in",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Check-out",
+              "displayName": "Check-out",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nights",
+              "displayName": "Nights",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Guest Counts",
+              "displayName": "Guest Counts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Total Amount",
+              "displayName": "Total Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "OTA Commission",
+              "displayName": "OTA Commission",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI Category",
+              "displayName": "AI Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        -48
+      ],
+      "id": "2251d317-c63b-4f91-9008-a0dc1cad82eb",
+      "name": "Append or update row in sheet (modified)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zKnXq533Twj9hP7N",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "=1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Booking ID": "={{ $('Switch').item.json[\"Booking ID\"] }}",
+            "Status": "={{ $('Switch').item.json.Status }}",
+            "Property": "={{ $('Switch').item.json.Property }}",
+            "Check-in": "={{ $('Switch').item.json[\"Check-in\"] }}",
+            "Check-out": "={{ $('Switch').item.json[\"Check-out\"] }}",
+            "Nights": "={{ $('Switch').item.json.Nights }}",
+            "Name": "={{ $('Switch').item.json[\"Guest Name\"] }}",
+            "Email": "={{ $('Switch').item.json.Email }}",
+            "Source": "={{ $('Switch').item.json.Source }}",
+            "Total Amount": "={{ $('Switch').item.json[\"Total Amount\"] }}",
+            "OTA Commission": "={{ $('Switch').item.json[\"OTA Commission\"] }}",
+            "Notes": "={{ $('Switch').item.json.Notes }}",
+            "AI Category": "={{ $json.categories }}",
+            "Last Updated": "={{ $('Switch').item.json[\"Last Updated\"] }}",
+            "Phone": "={{ $('Switch').item.json.Phone }}",
+            "Guest Counts": "={{ $('Switch').item.json[\"Guest Name\"] }}"
+          },
+          "matchingColumns": [
+            "Booking ID"
+          ],
+          "schema": [
+            {
+              "id": "Booking ID",
+              "displayName": "Booking ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property",
+              "displayName": "Property",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Check-in",
+              "displayName": "Check-in",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Check-out",
+              "displayName": "Check-out",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nights",
+              "displayName": "Nights",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Guest Counts",
+              "displayName": "Guest Counts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Amount",
+              "displayName": "Total Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "OTA Commission",
+              "displayName": "OTA Commission",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AI Category",
+              "displayName": "AI Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        -256
+      ],
+      "id": "29f82835-af99-47f5-b6db-6aa19fb36e0c",
+      "name": "Append or update row in sheet (new)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zKnXq533Twj9hP7N",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY",
+          "mode": "list",
+          "cachedResultName": "Booking Intake & Notification Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY/edit#gid=0"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        160
+      ],
+      "id": "170dc8ce-6aba-4b34-8d25-fd5c4269c4ae",
+      "name": "Delete rows or columns from sheet (cancelled)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zKnXq533Twj9hP7N",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#test",
+          "mode": "name"
+        },
+        "text": "=⚠️ ALERTA PARSING: Workflow gagal memproses email. Silakan cek manual di Beds24.\n\nError: {{ $json.execution.error.message }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        -48,
+        -496
+      ],
+      "id": "4e073d3b-d912-4bed-83c7-880c77e90b66",
+      "name": "Send a message1",
+      "webhookId": "ff72e126-bd8d-46ec-9ade-36f085a0b947",
+      "credentials": {
+        "slackApi": {
+          "id": "R2Lr6pivIYiapoUR",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8476627447",
+        "text": "=⚠️ ALERTA PARSING: Workflow gagal memproses email. Silakan cek manual di Beds24.\n\nError: {{ $json.execution.error.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        -304
+      ],
+      "id": "592d7c04-4494-47c9-b725-d2bd4b03398a",
+      "name": "Send a text message1",
+      "webhookId": "a5e49662-3bab-45e9-9a4b-1524b8421dc0",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY",
+          "mode": "list",
+          "cachedResultName": "Booking Intake & Notification Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ie9NNedeOVcxsDWKx_h9D9G-qx2G4_An4hbfXPGVnEY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -80,
+        320
+      ],
+      "id": "d9ec3b16-f388-46be-8005-0b30eedc3f96",
+      "name": "Get row(s) in sheet1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zKnXq533Twj9hP7N",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -272,
+        -48
+      ],
+      "id": "72957ff7-dda2-4c90-ab58-9a14874ef4ee",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "simple": false,
+        "filters": {
+          "sender": "valentinovbill0@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        80
+      ],
+      "id": "65d80b1f-4b47-455d-ba5e-36452dd47852",
+      "name": "Get many messages",
+      "webhookId": "adcd0bff-0635-451d-885d-3b7120c53b0f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oKgKiEExjQleHCex",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#test",
+          "mode": "name"
+        },
+        "text": "=*{{ $('Switch').item.json.Status }} Booking*\n*Property:* {{ $('Switch').item.json.Property }}\n*Guest:* {{ $('Switch').item.json['Guest Name'] }} ({{ $('Switch').item.json['Adults / Children'] }}) \n*Dates:* {{ $('Switch').item.json['Check-in'] }} - {{ $('Switch').item.json['Check-out'] }} ({{ $('Switch').item.json.Nights }} nights) \n*Modification:* \n{{ $('Switch').item.json.Modification }}\nLast Updated: {{ $('Switch').item.json['Last Updated'] }}\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1328,
+        -160
+      ],
+      "id": "54b010bd-8bde-40e0-b06c-4b25433cb6c6",
+      "name": "Send a message2",
+      "webhookId": "ff72e126-bd8d-46ec-9ade-36f085a0b947",
+      "credentials": {
+        "slackApi": {
+          "id": "R2Lr6pivIYiapoUR",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8476627447",
+        "text": "=*{{ $('Switch').item.json.Status }} Booking*\n*Property:* {{ $('Switch').item.json.Property }}\n*Guest:* {{ $('Switch').item.json['Guest Name'] }} ({{ $('Switch').item.json['Adults / Children'] }}) \n*Dates:* {{ $('Switch').item.json['Check-in'] }} - {{ $('Switch').item.json['Check-out'] }} ({{ $('Switch').item.json.Nights }} nights) \n*Modification:* \n{{ $('Switch').item.json.Modification }}\nLast Updated: {{ $('Switch').item.json['Last Updated'] }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        32
+      ],
+      "id": "c1784cb7-d2ea-46d1-8efb-aaf0f5e84964",
+      "name": "Send a text message2",
+      "webhookId": "a5e49662-3bab-45e9-9a4b-1524b8421dc0",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#test",
+          "mode": "name"
+        },
+        "text": "=*{{ $('Switch').item.json.Status }} Booking*\n*Booking ID:* {{ $('Switch').item.json['Booking ID'] }}\n*Property:* {{ $('Switch').item.json.Property }}\n*Dates:* {{ $('Switch').item.json['Check-in'] }} - {{ $('Switch').item.json['Check-out'] }} ({{ $('Switch').item.json.Nights }} nights) \nLast Updated: {{ $('Switch').item.json['Last Updated'] }}\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1328,
+        224
+      ],
+      "id": "ada4c66b-e289-4a52-9212-9528affd8553",
+      "name": "Send a message3",
+      "webhookId": "ff72e126-bd8d-46ec-9ade-36f085a0b947",
+      "credentials": {
+        "slackApi": {
+          "id": "R2Lr6pivIYiapoUR",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8476627447",
+        "text": "=*{{ $('Switch').item.json.Status }} Booking*\n*Booking ID:* {{ $('Switch').item.json['Booking ID'] }}\n*Property:* {{ $('Switch').item.json.Property }}\n*Dates:* {{ $('Switch').item.json['Check-in'] }} - {{ $('Switch').item.json['Check-out'] }} ({{ $('Switch').item.json.Nights }} nights) \nLast Updated: {{ $('Switch').item.json['Last Updated'] }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        336
+      ],
+      "id": "25d2a359-2675-47cb-a6de-1f89d6186693",
+      "name": "Send a text message3",
+      "webhookId": "a5e49662-3bab-45e9-9a4b-1524b8421dc0",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Guest Notes to analyze:  {{ $json[\"Notes\"] }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a hospitality assistant for House of Reservations. \nAnalyze the following guest notes and classify them into these categories:\n- airport_transfer\n- celebration\n- early_checkin_late_checkout\n- extra_amenities\n- food_beverage\n- activity_booking\n- other\n\nReturn the output STRICTLY in JSON format with these keys:\n{\n  \"summary\": \"1-2 sentences summary\",\n  \"categories\": [\"category1\", \"category2\"],\n  \"action_items\": [\"item 1\", \"item 2\"],\n  \"urgency\": \"high/medium/low\"\n}\n\nIf no notes or special requests are found, set summary to \"No special requests\", categories to [\"other\"], action_items to [], and urgency to \"low\"."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        384,
+        -336
+      ],
+      "id": "d8e4c191-beb3-47cd-a63b-1e4cf54fc20f",
+      "name": "AI classification of special requests"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        80
+      ],
+      "id": "34e7c88f-8364-4273-a870-10fb08f9e2de",
+      "name": "Webhook trigger for manual sync"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -416
+      ],
+      "id": "5a84cc9d-21d1-4eb5-8594-663f873bc2a5",
+      "name": "Fallback notification if email parsing fails"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        320
+      ],
+      "id": "be28a47c-d936-4d51-9b9a-e15db62dc711",
+      "name": "Schedule trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Tentukan batas waktu (24 jam yang lalu dari sekarang)\nconst now = new Date();\nconst twentyFourHoursAgo = now.getTime() - (24 * 60 * 60 * 1000);\n\n// 2. Filter data dari input\nconst filteredData = $input.all().filter(item => {\n  const lastUpdatedStr = item.json[\"Last Updated\"];\n  \n  if (!lastUpdatedStr) return false;\n\n  try {\n    // Transformasi format \"19/3/2026, 17.18.35\" -> \"2026-03-19T17:18:35\"\n    // Pisahkan tanggal dan jam\n    const [datePart, timePart] = lastUpdatedStr.split(', ');\n    const [day, month, year] = datePart.split('/');\n    \n    // Ganti titik pada jam menjadi titik dua (09.49.13 -> 09:49:13)\n    const formattedTime = timePart.replace(/\\./g, ':');\n    \n    // Buat ISO Date String: YYYY-MM-DDTHH:mm:ss\n    const isoString = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${formattedTime}`;\n    \n    const updateTime = new Date(isoString).getTime();\n\n    // Cek apakah waktu update lebih baru dari 24 jam yang lalu\n    return updateTime > twentyFourHoursAgo;\n  } catch (e) {\n    return false; // Abaikan jika format rusak\n  }\n});\n\nreturn filteredData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        320
+      ],
+      "id": "dbbf979c-2aa6-4a45-bbca-cf839e3904cf",
+      "name": "Daily summary digest (bookings received in last 24h)"
+    },
+    {
+      "parameters": {
+        "content": "Fallback notification if email parsing fails\n",
+        "height": 416,
+        "width": 496
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        -560
+      ],
+      "typeVersion": 1,
+      "id": "803908ca-979e-4bd6-964a-4b6931c75d51",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Webhook trigger for manual sync",
+        "height": 240,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -800,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "f3573bb1-1e12-402a-99cf-a914ae163860",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Daily summary digest (bookings received in last 24h)\n",
+        "height": 240,
+        "width": 672
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "32d58e80-9522-4b19-976c-4269db1d8c69",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "AI classification of special requests",
+        "height": 352,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        352,
+        -400
+      ],
+      "typeVersion": 1,
+      "id": "46d10489-bc8c-44c4-9429-573debfba482",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI classification of special requests",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet (modified)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet (cancelled)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI classification of special requests",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Email Content": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Content": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet (new)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet (modified)": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet (new)": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet (cancelled)": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Daily summary digest (bookings received in last 24h)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Parse Email Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI classification of special requests": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook trigger for manual sync": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback notification if email parsing fails": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2d9ba117-9df5-44aa-89a5-48560da9c244",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "656c1f1286f0f1c56d4448531069773993eb0f8b4d0bcb62db17bbe5614473c4"
+  },
+  "id": "gDGHHOFOdOIdAQkYlD35E",
+  "tags": []
+}
