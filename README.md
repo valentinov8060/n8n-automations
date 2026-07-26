@@ -29,3 +29,9 @@ A workflow that automates the process of booking and notifying customers via ema
 - **Data Processing:** Google Sheets
 
 ---
+
+## 3️⃣ RAG
+
+A system that automates the process of generating responses based on user file input.
+
+---

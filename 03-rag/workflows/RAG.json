@@ -1,0 +1,804 @@
+{
+  "name": "RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        0
+      ],
+      "id": "f7151695-fd19-4cef-8c10-4fe67e8c8438",
+      "name": "Telegram Trigger",
+      "webhookId": "9ae3d2f8-5348-46d3-a997-a50e09435877",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Check file format').item.json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        -608
+      ],
+      "id": "80f4de59-cefe-4657-9659-c316883f5f92",
+      "name": "Get a file",
+      "webhookId": "12ec0e8b-4e19-48f0-a062-bc750238f0a3",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "81f12c7a-d570-440d-9084-fb8840f5c79f",
+              "leftValue": "={{ $json.message.from.id }}",
+              "rightValue": 8476627447,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "707371e1-2450-44af-8054-6b17fa249078",
+              "leftValue": "={{ $json.message.from.id }}",
+              "rightValue": 1008612536,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "cd0fe8fc-8b85-4f6f-a0d8-66462d504ce4",
+      "name": "Check if user is registered"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "output": "={{ $json.message.document ? 0 : ($json.message.text == '/files' ? 1 : ($json.message.text && $json.message.text.startsWith('/delete') ? 2 : 3)) }}"
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        288,
+        -48
+      ],
+      "id": "5f375cac-682b-457f-87d7-4516108c15c8",
+      "name": "Condition check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9d5e97b7-6677-4d04-8edd-bd0ba950aa56",
+              "leftValue": "={{ $json.message.document.file_size }}",
+              "rightValue": 1048576,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "4670a6e4-ae29-4ff9-8e10-3c6bfcbfa88f",
+              "leftValue": "={{ $json.message.document.mime_type }}",
+              "rightValue": "=^(application\\/pdf|application\\/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|application\\/msword)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        -592
+      ],
+      "id": "e4140a32-e1c0-4aae-b219-732439211d4d",
+      "name": "Check file format"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "The document could not be processed. It is likely that the document is not in PDF, docx, or doc format, or the file size is too large (more than 1MB).",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -416
+      ],
+      "id": "aabe01a2-c32b-4d0b-b99e-04a2215aa395",
+      "name": "Send message, file is incorrect",
+      "webhookId": "8566e818-0ab8-41fd-922b-d41b09ca7590",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=8476627447",
+        "text": "=User with name {{ $json.message.chat.first_name }} {{ $json.message.chat.last_name }} and id: {{ $json.message.from.id }} try chatting with valentinov RAG bot",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        208
+      ],
+      "id": "6fec3c94-b07f-4596-8a95-357cad463f4a",
+      "name": "Send message, unregistered users",
+      "webhookId": "318e7122-3511-4765-9694-7dd09311c3b0",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=⏳ The {{ $('Check file format').item.json.message.document.file_name }} document is being processed...",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -608
+      ],
+      "id": "354dfa78-e17b-4871-aada-09086b16f2cb",
+      "name": "Send message, document is being processed",
+      "webhookId": "8566e818-0ab8-41fd-922b-d41b09ca7590",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## [Chunking] -> [Embedding] -> [Vector Database]",
+        "height": 464,
+        "width": 1088
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        -704
+      ],
+      "typeVersion": 1,
+      "id": "c30eb547-3944-47b4-b2b8-ae4f65517be2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Check file format').item.json.rag_engine_url }}/api/v1/documents/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-KEY",
+              "value": "={{ $('Check file format').item.json[\"X-N8N-KEY\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "=data"
+            },
+            {
+              "name": "source_id",
+              "value": "={{ $('Check file format').item.json.message.from.id }}"
+            },
+            {
+              "name": "file_name",
+              "value": "={{ $('Check file format').item.json.message.document.file_name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1280,
+        -608
+      ],
+      "id": "edf56612-f060-4527-ba55-a8ccd5f90066",
+      "name": "HTTP Request, Chunking -> Embedding -> Vector Database"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.rag_engine_url }}/api/v1/documents/list/{{ $json.message.from.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-KEY",
+              "value": "={{ $json['X-N8N-KEY'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        656,
+        -144
+      ],
+      "id": "2b66779f-60c8-47f9-9b36-da4099bedba1",
+      "name": "HTTP Request, Get documents list"
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $('Send message, document is being processed').item.json.result.chat.id }}",
+        "messageId": "={{ $('Send message, document is being processed').item.json.result.message_id }}",
+        "text": "=The {{ $('Check file format').item.json.message.document.file_name }} document is ready. ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1488,
+        -608
+      ],
+      "id": "61905d98-02e6-418e-b174-7a38b23a0c74",
+      "name": "Send message, document is ready",
+      "webhookId": "859f4f58-d4b4-4f29-aa0d-93a0644545fd",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Condition check').item.json.message.chat.id }}",
+        "text": "=🗂️ <b>List of Your Saved Documents:</b>\n{{ $json.data.documents.map((file, index) => (index + 1) + \". 📄 \" + file).join(\"\\n\") }}\n\n───────────────────\n🛠️ <b>How to Delete Documents:</b>\n<i>Click/touch one of the commands below to auto-copy it, then send it to the bot:</i>\n\n{{ $json.data.documents.map(file => \"❌ <code>/delete \" + file + \"</code>\").join(\"\\n\") }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1088,
+        -160
+      ],
+      "id": "bcaad9a5-94a4-4dea-9557-34658efd0ca3",
+      "name": "Send message, documents list",
+      "webhookId": "043ccca8-b387-431c-9871-c2e0db71dd05",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $json.rag_engine_url }}/api/v1/documents/remove",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "source_id",
+              "value": "={{ $json.message.from.id }}"
+            },
+            {
+              "name": "file_name",
+              "value": "={{ $json.message.text.replace('/delete ', '') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-KEY",
+              "value": "={{ $json['X-N8N-KEY'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        656,
+        352
+      ],
+      "id": "1279f574-63c8-4dc7-b6d3-b149a8bd2ba1",
+      "name": "HTTP Request, Delete documents",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Condition check').item.json.message.chat.id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        352
+      ],
+      "id": "ce23c112-f08f-4cf5-93c3-7663dc8095a4",
+      "name": "Send message, Deleted document",
+      "webhookId": "043ccca8-b387-431c-9871-c2e0db71dd05",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.rag_engine_url }}/api/v1/chats/question",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-KEY",
+              "value": "={{ $json['X-N8N-KEY'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "source_id",
+              "value": "={{ $json.message.from.id.toString() }}"
+            },
+            {
+              "name": "question",
+              "value": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        656,
+        672
+      ],
+      "id": "ce51a4cf-33bc-443a-9212-56f0b5de3398",
+      "name": "HTTP Request, answer the question"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Check if user is registered').item.json.message.from.id }}",
+        "text": "={{ $json.data.answer }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        672
+      ],
+      "id": "3af1d203-0a16-4c91-9282-1eba956ac166",
+      "name": "Send message, answer",
+      "webhookId": "c2296419-7ea6-476f-882f-10d3830129f7",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Get document list",
+        "height": 448,
+        "width": 688
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "ac77e6ff-9ac8-4348-bb3c-88a9a6847ff4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Delete document",
+        "height": 256,
+        "width": 576
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        288
+      ],
+      "typeVersion": 1,
+      "id": "b451f6af-3c05-44d7-a4f8-4b8447d3ab31",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Answer the question",
+        "height": 256,
+        "width": 576
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        592
+      ],
+      "typeVersion": 1,
+      "id": "dfacc7c5-4fa6-4dfa-8d87-e03f172ad200",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39247d2f-6ea0-4eb3-95b0-8120f3fad708",
+              "name": "rag_engine_url",
+              "value": "https://rag-engine-v0de.onrender.com",
+              "type": "string"
+            },
+            {
+              "id": "5f328292-8131-4fb1-8f06-c960fd279def",
+              "name": "X-N8N-KEY",
+              "value": "f0d2cbf6-78e7-4b72-a74e-fb0f52b75a68",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "83e272cb-22fd-4a0e-b73e-01155682566c",
+      "name": "ENV"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ec43de37-97ee-4142-b859-04fae367b6b2",
+              "leftValue": "={{ $json.data.documents }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        -144
+      ],
+      "id": "4f31ddb2-990a-4c92-be4b-d21f79a8af29",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Condition check').item.json.message.chat.id }}",
+        "text": "=You haven't uploaded any documents yet. Please upload documents in PDF, DOCX, or DOC format.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1088,
+        48
+      ],
+      "id": "ff1b645e-fbd4-4f53-8723-70182410417b",
+      "name": "Send message, there is no document",
+      "webhookId": "043ccca8-b387-431c-9871-c2e0db71dd05",
+      "credentials": {
+        "telegramApi": {
+          "id": "3B40j0AhHGn7y7Cb",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "ENV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request, Chunking -> Embedding -> Vector Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if user is registered": {
+      "main": [
+        [
+          {
+            "node": "Condition check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message, unregistered users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Condition check": {
+      "main": [
+        [
+          {
+            "node": "Check file format",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request, Get documents list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request, Delete documents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request, answer the question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check file format": {
+      "main": [
+        [
+          {
+            "node": "Send message, document is being processed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message, file is incorrect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message, document is being processed": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request, Chunking -> Embedding -> Vector Database": {
+      "main": [
+        [
+          {
+            "node": "Send message, document is ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request, Get documents list": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message, document is ready": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request, Delete documents": {
+      "main": [
+        [
+          {
+            "node": "Send message, Deleted document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request, answer the question": {
+      "main": [
+        [
+          {
+            "node": "Send message, answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ENV": {
+      "main": [
+        [
+          {
+            "node": "Check if user is registered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send message, documents list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message, there is no document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d08e4bee-80c2-4daf-9bae-954a475804a3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "656c1f1286f0f1c56d4448531069773993eb0f8b4d0bcb62db17bbe5614473c4"
+  },
+  "id": "u7y66n1lb8D3yom1",
+  "tags": []
+}
